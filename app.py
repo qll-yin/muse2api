@@ -2102,9 +2102,15 @@ def get_video(task_id: str, _=Depends(auth)):
     if not vurl and isinstance(out.get("result"), dict):
         vurl = out["result"].get("url")
     if vurl:
+        if isinstance(vurl, str) and vurl.startswith("/v1/media/") and _public_base():
+            vurl = f"{_public_base()}{vurl}"
         out["url"] = vurl
-        if "video" not in out:
+        if isinstance(out.get("video"), dict):
+            out["video"] = {**out["video"], "url": vurl}
+        else:
             out["video"] = {"url": vurl}
+        if isinstance(out.get("result"), dict):
+            out["result"] = {**out["result"], "url": vurl}
     return out
 
 

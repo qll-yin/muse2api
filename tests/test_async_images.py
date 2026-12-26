@@ -191,6 +191,7 @@ async def check(source, home):
             "data:image/png;base64,Zmlyc3Q=", "data:image/png;base64,c2Vjb25k"]
         print("multipart_and_json_reference_forwarding=PASS")
 
+        module.CFG.public_base = "https://api.example.com/muse"
         response = await client.post("/v1/videos", json={
             "prompt": "animate two references", "duration": 6,
             "images": ["data:image/png;base64,c3RhcnQ=", "data:image/png;base64,c3R5bGU="]})
@@ -203,6 +204,17 @@ async def check(source, home):
                 break
             await asyncio.sleep(0.01)
         assert video.json()["status"] == "completed"
+        expected_video_url = "https://api.example.com/muse/v1/media/fixture.png"
+        assert video.json()["url"] == expected_video_url
+        assert video.json()["video"]["url"] == expected_video_url
+        assert video.json()["result"]["url"] == expected_video_url
+        module.store.update_task(video_id, url="/v1/media/fixture.png",
+                                 video={"url": "/v1/media/fixture.png"},
+                                 result={**video.json()["result"], "url": "/v1/media/fixture.png"})
+        legacy_video = await client.get("/v1/videos/" + video_id)
+        assert legacy_video.json()["url"] == expected_video_url
+        assert legacy_video.json()["video"]["url"] == expected_video_url
+        assert legacy_video.json()["result"]["url"] == expected_video_url
         assert calls[-1][1] == "video"
         assert calls[-1][3] == [
             "data:image/png;base64,c3RhcnQ=", "data:image/png;base64,c3R5bGU="]

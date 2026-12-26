@@ -148,7 +148,8 @@ Extension 1.0.3 requires a manual reload in every browser profile. Update checks
 2. **配置环境变量（可选）**：
    ```bash
    cp .env.example .env
-   # 按需编辑 .env，建议修改 MUSE2API_KEY 为你自己的管理密钥
+   # 按需编辑 .env，建议修改 MUSE2API_KEY 为你自己的管理密钥；
+   # 如需成片链接返回绝对地址，设置 MUSE2API_PUBLIC_BASE，例如 https://api.example.com
    ```
 
    Docker Compose 优先采用宿主环境或 `.env` 明确指定的 `MUSE2API_KEY`，请在同一处修改后重建容器。留空则在数据卷 `/app/data/muse2api.key` 自动生成并保存（默认对应宿主机 `./data/muse2api.key`，仅文件所有者可读写），在服务器本地查看。轮换自动密钥后旧密钥立即失效；请保留数据卷，不要把数据目录公开。
